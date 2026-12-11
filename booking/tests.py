@@ -1,6 +1,8 @@
 from datetime import datetime, date, time
 from zoneinfo import ZoneInfo
+from io import StringIO
 
+from django.core.management import call_command
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
@@ -138,3 +140,18 @@ class AvailableSlotsTest(TestCase):
     def test_day_without_working_hours_is_empty(self):
         saturday = date(2027, 1, 16)
         self.assertEqual(self.slots(day=saturday), [])
+
+
+class SeedCommandTests(TestCase):
+    def test_seed_creates_starting_data(self):
+        call_command("seed", stdout=StringIO())
+        self.assertEqual(Barber.objects.count(), 1)
+        self.assertEqual(Service.objects.count(), 2)
+        self.assertEqual(WorkingHours.objects.count(), 5)
+
+    def test_seed_can_run_twice_without_duplicates(self):
+        call_command("seed", stdout=StringIO())
+        call_command("seed", stdout=StringIO())
+        self.assertEqual(Barber.objects.count(), 1)
+        self.assertEqual(Service.objects.count(), 2)
+        self.assertEqual(WorkingHours.objects.count(), 5)
