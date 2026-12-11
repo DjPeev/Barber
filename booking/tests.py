@@ -1,11 +1,12 @@
-from datetime import datetime
+from datetime import datetime, date, time
 from zoneinfo import ZoneInfo
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 
-from .models import Barber, Booking, Service
+from .models import Barber, Booking, Service,WorkingHours
+from .services import get_available_slots 
 
 SOFIA = ZoneInfo("Europe/Sofia")
 
@@ -69,3 +70,71 @@ class BookingOverlapTests(TestCase):
         )
         with self.assertRaises(ValidationError):
             second.full_clean()
+
+
+class AvailableSlotsTest(TestCase):
+    MONDAY=date(2027, 1 ,11)
+    BEFORE_MONDAY=datetime(2027, 1, 10, 12, 0, tzinfo=SOFIA)
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.barber =Barber.objects.create(name="Ivan")
+        cls.other_barber = Barber.objects.create(name="Georgi")
+        cls.haircut = Service.objects.create(
+            name="Haircut", duration_minutes=60, price="20.00"
+        )
+        WorkingHours.objects.create(
+            barber=cls.barber,
+            weekday=WorkingHours.Weekday.MONDAY,
+            start_time=time(9,0),
+            end_time=time(21, 0),
+        )
+
+    def at(self, hour, minute=0):
+        return datetime(2027,1,11,hour,minute,tzinfo=SOFIA)
+
+    def book(self, hour, barber=None, status=Booking.Status.CONFIRMED):
+        Booking.objects.create(
+            barber=barber or self.barber,
+            service=self.haircut,
+            first_name="Test",
+            last_name="Client",
+            email="client@example.com",
+            phone="0888123456",
+            start=self.at(hour),
+            status=status,
+        )
+
+    def slots(self, day=None, now=None):
+        return get_available_slots(
+            self.barber, self.haircut, day or self.MONDAY, now or self.BEFORE_MONDAY
+        )
+
+    def test_free_day_offers_every_half_hour_until_last_full_service(self):
+        slots = self.slots()
+        self.assertEqual(slots[0], self.at(9))
+        self.assertEqual(slots[-1], self.at(20))
+        self.assertEqual(len(slots), 12)
+
+    def test_booked_time_is_not_offered(self):
+        self.book(10)
+        slots = self.slots()
+        self.assertNotIn(self.at(10), slots)
+        self.assertIn(self.at(9), slots)
+        self.assertIn(self.at(11), slots)
+
+    def test_cancelled_booking_does_not_block(self):
+        self.book(10, status=Booking.Status.CANCELLED)
+        self.assertIn(self.at(10), self.slots())
+
+    def test_other_barbers_booking_does_not_block(self):
+        self.book(10, barber=self.other_barber)
+        self.assertIn(self.at(10), self.slots())
+
+    def test_past_times_are_not_offered(self):
+        slots = self.slots(now=self.at(14, 10))
+        self.assertEqual(slots[0], self.at(15))
+
+    def test_day_without_working_hours_is_empty(self):
+        saturday = date(2027, 1, 16)
+        self.assertEqual(self.slots(day=saturday), [])
