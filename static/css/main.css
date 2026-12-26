@@ -1,0 +1,43 @@
+:root {
+  --bg: #0f0d0a;
+  --surface: #161412;
+  --muted: #cccccc;
+  --text: #ffffff;
+  --accent: #ff4700;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.site-header, .site-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 2rem;
+}
+.site-footer { background: var(--surface); color: var(--muted); }
+
+.logo { color: var(--text); font-weight: 800; text-decoration: none; }
+
+.btn {
+  background: var(--accent);
+  color: var(--text);
+  padding: .6rem 1.2rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hero { padding: 6rem 2rem; }
+.hero__title {
+  font-size: clamp(3rem, 12vw, 10rem);
+  font-weight: 800;
+  line-height: .95;
+  text-transform: uppercase;
+}
+.accent { color: var(--accent); }
