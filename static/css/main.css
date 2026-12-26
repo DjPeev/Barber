@@ -41,3 +41,15 @@ body {
   text-transform: uppercase;
 }
 .accent { color: var(--accent); }
+.booking { max-width: 40rem; margin: 0 auto; padding: 3rem 2rem; }
+.services { list-style: none; padding: 0; }
+.service {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  background: var(--surface);
+  padding: 1.25rem;
+  margin-top: 1rem;
+}
+.service p { color: var(--muted); }

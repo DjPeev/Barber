@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<section class="booking">
+  <h1>{% translate "Choose a service" %}</h1>
+
+  <ul class="services">
+    {% for service in services %}
+      <li class="service">
+        <div>
+          <h2>{{ service.name }}</h2>
+          <p>{{ service.duration_minutes }} {% translate "min" %} · {{ service.price }} €</p>
+        </div>
+        <a class="btn" href="#">{% translate "Select" %}</a>
+      </li>
+    {% empty %}
+      <li>{% translate "No services available at the moment." %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

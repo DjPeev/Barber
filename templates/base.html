@@ -14,7 +14,7 @@
 <body>
     <header class="site-header">
         <a class="logo" href="{% url 'pages:home' %}">Barber Studio</a>
-        <a class="btn" href="#">{% translate "Book now"%} </a>
+        <a class="btn" href="{% url 'booking:services' %}">{% translate "Book now" %}</a>
     </header>
 
     <main>{%block content %}{% endblock%}</main>

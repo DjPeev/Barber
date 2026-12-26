@@ -1,7 +1,7 @@
 from datetime import datetime, date, time
 from zoneinfo import ZoneInfo
 from io import StringIO
-
+from django.urls import reverse 
 from django.core.management import call_command
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -155,3 +155,12 @@ class SeedCommandTests(TestCase):
         self.assertEqual(Barber.objects.count(), 1)
         self.assertEqual(Service.objects.count(), 2)
         self.assertEqual(WorkingHours.objects.count(), 5)
+
+class ServiceListTest(TestCase):
+    def test_shows_only_active_services(self):
+        Service.objects.create(name="Fade", price=20)
+        Service.objects.create(name="Old cut", price=10, is_active=False)
+
+        response=self.client.get(reverse("booking:services"))
+        self.assertContains(response,"Fade")
+        self.assertNotContains(response,"Old cut")
