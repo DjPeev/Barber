@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<section class="booking">
+  <a class="back" href="{% url 'booking:services' %}">&larr; {% translate "Back" %}</a>
+  <h1>{% translate "Choose a barber" %}</h1>
+
+  <ul class="services">
+    {% for barber in barbers %}
+      <li class="service">
+        <div>
+          <h2>{{ barber.name }}</h2>
+          <p>{{ barber.bio }}</p>
+        </div>
+        <a class="btn" href="{% url 'booking:slots' service.id barber.id %}">{% translate "Select" %}</a>
+      </li>
+    {% empty %}
+      <li>{% translate "No barbers available at the moment." %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

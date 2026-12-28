@@ -12,7 +12,7 @@
           <h2>{{ service.name }}</h2>
           <p>{{ service.duration_minutes }} {% translate "min" %} · {{ service.price }} €</p>
         </div>
-        <a class="btn" href="#">{% translate "Select" %}</a>
+        <a class="btn" href="{% url 'booking:barbers' service.id %}">{% translate "Select" %}</a>
       </li>
     {% empty %}
       <li>{% translate "No services available at the moment." %}</li>

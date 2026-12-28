@@ -164,3 +164,19 @@ class ServiceListTest(TestCase):
         response=self.client.get(reverse("booking:services"))
         self.assertContains(response,"Fade")
         self.assertNotContains(response,"Old cut")
+
+class BarberStepTest(TestCase):
+    def setUp(self):
+        self.service = Service.objects.create(name="Fade", price=20)
+        self.ivan = Barber.objects.create(name="Ivan")
+        self.url = reverse("booking:barbers", args=[self.service.id])
+
+    def test_single_barber_is_skipped(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(response,reverse("booking:slots", args=[self.service.id,self.ivan.id]))
+
+    def test_two_barbers_are_listed(self):
+        Barber.objects.create(name="Petar")
+        response = self.client.get(self.url)
+        self.assertContains(response, "Ivan")
+        self.assertContains(response, "Petar")

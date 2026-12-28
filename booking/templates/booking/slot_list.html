@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<section class="booking">
+  <a class="back" href="{% url 'booking:services' %}">&larr; {% translate "Back" %}</a>
+  <h1>{% translate "Choose date and time" %}</h1>
+  <p>{{ service.name }} · {{ barber.name }}</p>
+</section>
+{% endblock %}
