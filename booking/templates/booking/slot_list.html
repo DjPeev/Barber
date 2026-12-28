@@ -6,5 +6,21 @@
   <a class="back" href="{% url 'booking:services' %}">&larr; {% translate "Back" %}</a>
   <h1>{% translate "Choose date and time" %}</h1>
   <p>{{ service.name }} · {{ barber.name }}</p>
+
+  <nav class="days">
+    {% for d in days %}
+      <a class="day" href="?date={{ d|date:'Y-m-d' }}" {% if d == day %}aria-current="date"{% endif %}>
+        {{ d|date:"D" }}<br>{{ d|date:"j.m" }}
+      </a>
+    {% endfor %}
+  </nav>
+
+  <div class="slots">
+    {% for slot in slots %}
+      <a class="slot" href="#">{{ slot|date:"H:i" }}</a>
+    {% empty %}
+      <p>{% translate "No free times on this day." %}</p>
+    {% endfor %}
+  </div>
 </section>
 {% endblock %}

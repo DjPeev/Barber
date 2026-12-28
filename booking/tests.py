@@ -6,6 +6,8 @@ from django.core.management import call_command
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from datetime import datetime, date, time, timedelta
+from django.utils import timezone
 
 from .models import Barber, Booking, Service,WorkingHours
 from .services import get_available_slots 
@@ -180,3 +182,25 @@ class BarberStepTest(TestCase):
         response = self.client.get(self.url)
         self.assertContains(response, "Ivan")
         self.assertContains(response, "Petar")
+
+        
+class SlotStepTest(TestCase):
+    def setUp(self):
+        service=Service.objects.create(name="Fade",price=20)
+        barber=Barber.objects.create(name="Ivan")
+        self.tomorrow=timezone.localdate()+timedelta(days=1)
+        WorkingHours.objects.create(
+            barber=barber, weekday=self.tomorrow.weekday(),
+            start_time=time(10,0), end_time=time(12,0),
+        )
+        self.url=reverse("booking:slots",args=[service.id,barber.id])
+
+    def test_shows_free_time(self):
+        response = self.client.get(self.url, {"date": self.tomorrow.isoformat()})
+        self.assertContains(response,"10:00")
+        self.assertContains(response,"11:00")
+        self.assertNotContains(response,"12:00")
+
+    def test_bad_date_falls_back_to_today(self):
+        response=self.client.get(self.url,{"date":"abc"})
+        self.assertEqual(response.context["day"],timezone.localdate())

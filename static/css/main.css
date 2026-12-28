@@ -54,3 +54,14 @@ body {
 }
 .service p { color: var(--muted); }
 .back { color: var(--muted); text-decoration: none; }
+.days { display: flex; gap: .5rem; overflow-x: auto; margin: 1.5rem 0; }
+.slots { display: flex; flex-wrap: wrap; gap: .5rem; }
+.day, .slot {
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+  padding: .75rem 1rem;
+}
+.day { flex: 0 0 auto; }
+.day[aria-current], .slot:hover { background: var(--accent); }
