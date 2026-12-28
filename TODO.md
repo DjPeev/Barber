@@ -41,7 +41,7 @@
 - [ ] 24. Мобилна версия
 
 ## 🚀 За портфолиото
-- [ ] 25. GitHub Actions CI — тестовете се пускат при всеки push **[template]**
+- [x] 25. GitHub Actions CI — тестовете се пускат при всеки push **[template]**
 - [ ] 26. README на английски със снимки
 - [ ] 27. Production: gunicorn, whitenoise, DEBUG=0, сигурни настройки **[template]**
 - [ ] 28. Коментарите в Dockerfile/compose/.gitignore на английски

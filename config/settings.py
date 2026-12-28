@@ -25,7 +25,7 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DJANGO_DEBUG","0") == "1" 
 
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOST","localhost").split(",")
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS","localhost").split(",")
 
 
 # Application definition
@@ -82,7 +82,7 @@ DATABASES = {
         "USER": os.environ["POSTGRES_USER"],
         "PASSWORD": os.environ["POSTGRES_PASSWORD"],
         "HOST": os.environ.get("POSTGRES_HOST","db"),
-        "PORT": os.environ.get("POsTGRES_PORT","5432"),
+        "PORT": os.environ.get("POSTGRES_PORT","5432"),
 
     }
 }
